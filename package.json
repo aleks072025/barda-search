@@ -1,0 +1,20 @@
+{
+  "name": "barda-search",
+  "version": "0.1.0",
+  "description": "Offline Azerbaijani and Russian catalogue search for JavaScript, SQLite and D1.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "import": "./src/index.js" }
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "example": "node examples/catalog.js",
+    "bench": "node examples/benchmark.js"
+  },
+  "keywords": ["azerbaijani", "azeri", "russian", "transliteration", "sqlite", "catalog-search"]
+}
