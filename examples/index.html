@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barda Search • AZ / RU</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#102d38;background:#f4f7f8;font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#036d60;--muted:#4e6870;--line:#d4dfe2}
+body{margin:0} header,main,footer{max-width:980px;margin:auto;padding:0 32px}
+header,.brand,.controls,.head,.sample,.price,.modes,.examples{display:flex;align-items:center}
+header{height:88px;justify-content:space-between}
+.brand{font-size:1.28rem;font-weight:780;letter-spacing:-.05em;gap:.55rem}
+.logo{height:36px;width:36px}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #d79137;outline-offset:3px}
+.controls{gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:white}
+.controls button{font-weight:680;min-width:44px;border-radius:7px;line-height:30px;font-size:.88rem}
+.controls [aria-pressed=true]{color:white;background:#123949}
+main{padding-top:27px}
+h1{font-size:clamp(2rem,4.7vw,3rem);line-height:1.12;letter-spacing:-.045em;margin:0 0 11px;font-weight:770}
+p{margin:0;color:var(--muted)}
+.search{display:flex;align-items:center;gap:12px;background:white;border:2px solid var(--accent);border-radius:15px;margin-top:27px;padding:13px 15px;box-shadow:0 5px 16px #16304009}
+.search svg{width:26px;flex-shrink:0;stroke:var(--accent)}
+input{padding:0 3px;border:0;background:none;width:100%;min-width:0;font-size:1.2rem;font-weight:520}
+input[type=search]::-webkit-search-cancel-button{display:none}
+.clear{background:#edf3f4;border-radius:50%;line-height:32px;min-width:32px;font-size:1.3rem}
+.examples{gap:8px;flex-wrap:wrap;margin:15px 0 38px}
+.examples button{border:1px solid #cad7db;background:white;border-radius:18px;padding:6px 13px;font-size:.89rem}
+.examples button[aria-pressed=true]{color:#005d50;background:#daf2ea;border-color:#96cbbd}
+.head{gap:12px;justify-content:space-between;flex-wrap:wrap;margin:0 0 13px}
+h2{font-size:1.1rem;letter-spacing:-.02em;margin:0}
+small,.modes{font-size:.875rem;color:var(--muted)}
+.modes{gap:7px;cursor:pointer}
+.modes input{width:18px;height:18px;accent-color:var(--accent)}
+section{border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+.sample{padding:20px;gap:16px;justify-content:space-between}
+.sample+.sample{border-top:1px solid var(--line)}
+.glyph{width:50px;height:50px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;background:var(--tone);color:var(--ink)}
+.glyph svg{width:29px;height:29px}
+.name{margin-right:auto;min-width:0}
+.name b{display:block;letter-spacing:-.01em;font-size:1.08rem;word-break:break-word}
+.name small{display:block;margin-top:4px}
+.price{font-weight:690;font-size:1.08rem;white-space:nowrap;letter-spacing:-.02em}
+.notice{color:var(--accent);margin-top:5px;font-size:.89rem}
+.empty{padding:36px 22px;text-align:center}
+footer{padding-top:22px;padding-bottom:30px;color:var(--muted);font-size:.875rem}
+@media(max-width:600px){header,main,footer{padding-left:17px;padding-right:17px}header{height:72px}main{padding-top:16px}.examples{margin-bottom:30px;gap:6px}.examples button{padding:6px 10px}.sample{gap:11px;padding:15px 13px;align-items:start}.glyph{width:38px;height:38px}.glyph svg{width:24px}.price,.name b{font-size:1rem}.head{gap:6px}.modes{font-size:.82rem}h2{font-size:1rem}.search{margin-top:20px;gap:8px;padding:11px}input{font-size:1.05rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#036d60"/><g stroke="white" fill="none" stroke-width="3" stroke-linecap="round"><circle cx="17" cy="17" r="8"/><path d="M23 23l7 7M9 17V7"/></g><circle cx="17" cy="17" r="3" fill="#96ebc8"/></svg>Barda Search</div>
+<div class="controls"><button id="ru" lang="ru" aria-label="Русский">RU</button><button id="az" lang="az" aria-label="Azərbaycan dili">AZ</button></div>
+</header>
+<main>
+<h1 id="h"></h1><p id="lead"></p>
+<div class="search">
+<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg>
+<input type="search" id="query" value="телеофн Берде" maxlength="80" autocomplete="off" spellcheck="false">
+<button id="clear" class="clear">×</button></div>
+<div class="examples" id="examples"></div>
+<div class="head"><h2 aria-live="polite" id="count"></h2><label class="modes"><input id="simple" type="checkbox"><span id="label"></span></label></div>
+<section id="results"></section>
+<noscript>Включите JavaScript для поиска. Axtarış üçün JavaScript-i aktiv edin.</noscript>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { prepare, fold } from '../src/index.js';
+const $=id=>document.getElementById(id);
+const words={
+ ru:['Поиск на двух языках','Попробуй написать название города или товара по-русски или по-азербайджански.','Что ищешь?','Очистить','Найдено','Только буквальные совпадения','Ничего не найдено. Попробуй другой запрос.','Примеры вымышлены. Поиск работает в браузере без отправки данных.','Совпадение по словарю','Исправлена опечатка','Совпадение по началу слова','Транслитерация','Точное совпадение'],
+ az:['İki dildə axtarış','Şəhərin və ya məhsulun adını azərbaycanca və ya rusca yaz.','Nə axtarırsan?','Təmizlə','Tapıldı','Yalnız hərfi uyğunluqlar','Heç nə tapılmadı. Başqa sözlə axtar.','Nümunələr uydurmadır. Axtarış məlumat ötürmədən brauzerdə işləyir.','Lüğət üzrə uyğunluq','Yazı səhvi düzəldildi','Sözün əvvəlinə görə','Transliterasiya','Dəqiq uyğunluq']
+};
+const icons=[
+ ['#e0f3ec','#006b56','M8 3h8q2 0 2 2v14q0 2-2 2H8q-2 0-2-2V5q0-2 2-2M10 6h4m-3 12h2'],
+ ['#e6edfe','#325caa','M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7'],
+ ['#ffefd3','#985318','M6 4h3l6 12 4-9M5 16l5-8h8M5 16h10M8 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m15 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0'],
+ ['#eee9f8','#694591','M4 5h16v12H4zM1 20h22M10 17h4'],
+ ['#fbe7df','#9c4920','M4 11l2-6h12l2 6M2 12q0-2 2-2h16q2 0 2 2v6H2zM5 14h2m10 0h2M4 18v2m16-2v2']
+];
+const rows=[
+ [0,'Telefon · iPhone 14','Bərdə','128 GB',730],
+ [0,'Смартфон Samsung A54','Барда','256 ГБ',485],
+ [0,'Smartfon · Xiaomi 13','Bərdədə','256 GB',620],
+ [1,'2 otaqlı mənzil','Gəncə','68 m²',78000],
+ [1,'Квартира с балконом','Гянджа','55 м²',69000],
+ [2,'Qırmızı velosiped','Bərdə','26″',220],
+ [2,'Горный велосипед','Шеки','29″',345],
+ [3,'Noutbuk Lenovo','Şəki','16 GB RAM',930],
+ [3,'Ноутбук Acer','Bakı','8 ГБ',710],
+ [4,'Toyota Corolla · avtomobil','Барда','2019',21400],
+ [4,'Машина Kia Rio','Баку','2017',16500],
+ [0,'Telefon · Pixel 8','Bakı','128 GB',890]
+];
+let lang='ru';
+const samples=['телеофн Берде','квартира Gəncə','велосипед Barda','ноутбук Sheki','maşın Баку'];
+function add(root, tag, text='', cls='') {
+  const x = document.createElement(tag); x.className=cls; x.textContent=text; root.append(x); return x;
+}
+const textOf=([,title,city,info])=>[title,city,info].join(' ');
+function render() {
+  const t=words[lang], raw=$('query').value.trim(), q=prepare(raw);
+  const simple=$('simple').checked;
+  const found=simple?rows.filter(row=>fold(textOf(row)).includes(fold(raw))):q.search(rows,textOf);
+  $('count').textContent=t[4]+' · '+found.length+' / '+rows.length;
+  $('results').replaceChildren();
+  $('clear').disabled=!raw;
+  for(const btn of $('examples').children)btn.setAttribute('aria-pressed',String(btn.textContent===raw));
+  if(!found.length)add($('results'),'p',t[6],'empty');
+  for(const row of found) {
+    const [kind,title,city,info,price]=row;
+    const block=add($('results'),'article','','sample');
+    const glyph=add(block,'div','','glyph'), [tone,ink,d]=icons[kind];
+    glyph.style.setProperty('--tone',tone);glyph.style.setProperty('--ink',ink);
+    glyph.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+    const name=add(block,'div','','name');
+    add(name,'b',title); add(name,'small',city+' · '+info);
+    if(raw&&!simple){
+      const key=textOf(row);
+      const cost=Math.max(0,...q.terms.map(term=>prepare(term.raw).score(key)));
+      add(name,'div',t[([12,8,11,9,10])[cost]],'notice');
+    }
+    add(block,'div',price.toLocaleString('ru-RU')+' ₼','price');
+  }
+}
+function setLocale(k) {
+  lang=k;document.documentElement.lang=k;const t=words[k];
+  for(const code of ['ru','az'])$(code).setAttribute('aria-pressed',String(k===code));
+  $('h').textContent=t[0];$('lead').textContent=t[1];
+  $('query').placeholder=t[2];$('query').setAttribute('aria-label',t[2]);
+  $('clear').setAttribute('aria-label',t[3]);$('label').textContent=t[5];$('foot').textContent=t[7];
+  render();
+}
+for(const text of samples)add($('examples'),'button',text).onclick=()=>{$('query').value=text;render()};
+for(const code of ['ru','az'])$(code).onclick=()=>setLocale(code);
+$('clear').onclick=()=>{$('query').value='';render();$('query').focus()};
+$('query').oninput=render; $('simple').onchange=render;
+setLocale('ru');
+</script>
+</body></html>
