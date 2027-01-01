@@ -91,3 +91,16 @@ test('each dictionary group is closed under search', () => {
     for(const to of row) assert.ok(query.matches(to),from+' / '+to);
   }
 });
+
+test('ordinary catalogue inflections work in both directions', () => {
+  for (const [a,b] of [
+    ['ремонт телефонов','Telefon təmiri'], ['ремонт ноутбуков','Noutbuk təmiri'],
+    ['детские книги', 'Uşaq kitabları'], ['услуги','xidməti'],
+    ['ремонт смартфонов','Smartfonların təmiri']
+  ]) {
+    assert.ok(prepare(a).matches(b),a);
+    assert.ok(prepare(b).matches(a),b);
+  }
+  assert.ok(!prepare('ремонт телефона').matches('Noutbuk təmiri'));
+  assert.ok(!prepare('детская книга').matches('Uşaq çarpayısı'));
+});

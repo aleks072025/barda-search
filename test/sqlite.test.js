@@ -71,3 +71,24 @@ test('fixed-size patterns handle long and adjacent words without sentinel collis
     assert.deepEqual(costs(q),docs.map(s=>p.score(s)));
   }
 });
+
+test('compact SQL keeps the caller column in scope even when json_each uses its name', t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const line = 'Bərdə телефон машина квартира стул чёрный велосипед мастер авто';
+  const p = prepare(line);
+  const documents = [line, 'Баку', '', line.replace('стул', 'stul'), line.replace('мастер', '')];
+  const columns = ['value','KEY','type','id','path','fullkey','json','root','parent','atom',
+    '__bs_item','__bs_item_1','__bs_arg','search_text'];
+  for (const name of columns) {
+    for (const alias of ['', 'd', '__bs_arg', '__BS_ITEM']) {
+      const field = alias ? alias + '.' + name : name;
+      const {sql,params} = p.sqlite(field);
+      assert.match(sql,/json_each/);
+      const stmt = db.prepare('SELECT '+sql+' AS cost FROM (SELECT ? AS "'+name+'") AS ' + (alias || 'docs'));
+      for (const d of documents) {
+        assert.equal(stmt.get(...params,fold(d)).cost, p.score(d), field + ' / ' + d);
+      }
+    }
+  }
+});
