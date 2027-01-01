@@ -4,7 +4,11 @@
 
 A seller writes *Bərdədə qırmızı velosiped*. A buyer types *красный велосипед Барда*. Barda Search can match those words in any order, keep the seller’s original spelling and run locally.
 
-[Azərbaycanca](#azərbaycanca) · [По-русски](#по-русски) · [Browser example](examples/index.html) · [SQLite example](examples/catalog.js)
+[Azərbaycanca](#azərbaycanca) · [По-русски](#по-русски) · [Browser example](examples/index.html) · [SQLite example](examples/catalog.js) · [Release notes](CHANGELOG.md)
+
+Barda Search grew out of a private classifieds pilot in Azerbaijan. A short query may mix an Azerbaijani place name, a Russian product name and a model number. The same query plan can run on a device and in a catalogue database without sending listings to a remote search service. The library has no runtime dependencies.
+
+**0.1.1** fixes column resolution in long SQLite searches and adds common word forms such as *ремонт телефонов* ↔ *Telefon təmiri*. The dictionary now contains 347 spellings in 70 groups.
 
 | Search | Catalogue text | Result |
 | --- | --- | --- |
@@ -23,10 +27,30 @@ Use Node.js 24 for the test suite and the SQLite example. No install step is nee
 ```sh
 npm test
 npm run example
+npm run evaluate
 npm run bench
 ```
 
 To try the interactive example, serve the repository root on localhost with `python3 -m http.server 8000 --bind 127.0.0.1`. Open [the example](http://127.0.0.1:8000/examples/index.html) and switch between RU and AZ. All listings are fictional. Toggle literal matching to see which results the dictionary adds.
+
+## What does the dictionary change?
+
+Run `npm run evaluate` with Node.js 24. The [dataset and scoring code](test/relevance.test.js) use 48 hand-written queries over 32 fictional active listings. Three additional records are intentionally hidden. Both methods filter by visibility and category first. A match is one query–listing pair. An exact set contains all and only the expected IDs for a query, ignoring rank.
+
+| Method | Expected pairs found | Extra pairs | Recall | Exact result sets |
+| --- | ---: | ---: | ---: | ---: |
+| Normalized whole words, any order, all required | 13 / 55 | 0 | 23.6% | 14 / 48 |
+| Barda Search 0.1.1 | 49 / 55 | 0 | 89.1% | 44 / 48 |
+
+The test also compares the order and cost of results in JavaScript and SQLite with two results per page. The baseline uses the same case and accent folding. It has no aliases, spelling correction, transliteration or prefix completion.
+
+These are development examples used to improve the dictionary. They cannot estimate production accuracy or adoption. Six relevant pairs are still missing across four queries. For instance, *двушка в Гяндже* requires interpreting a colloquial housing term, and *мебель Барда* requires a category hierarchy. The report lists each miss by ID.
+
+The first version powers search in a private pilot. Version 0.1.1 was exercised in a local copy of that application. The repository contains synthetic fixtures only.
+
+### Optional D1 check
+
+With a local installation of Miniflare 4, run `node test/d1-local.mjs`. For example, in a disposable checkout use `npm install --no-save --package-lock=false miniflare@4`. This check compares 392 scores, including non-matches, between JavaScript and the local D1 emulator. It requires no cloud credentials or remote database.
 
 ## Use it in memory
 
@@ -45,7 +69,7 @@ console.log(hits.map(item => item.city)); // ['Bərdə', 'Барда']
 console.log(q.matches('Telefon, Bakı')); // false
 ```
 
-For use in another project, run `npm pack` here and install the generated tarball with `npm install /path/to/barda-search-0.1.0.tgz` in that project. Use `import { prepare } from 'barda-search'` in your application.
+For use in another project, run `npm pack` here and install the generated tarball with `npm install /path/to/barda-search-0.1.1.tgz` in that project. Use `import { prepare } from 'barda-search'` in your application.
 
 ## Query semantics
 
@@ -93,11 +117,11 @@ The `groups` option replaces the defaults. Each group contains 1–64 single wor
 
 ## Azərbaycanca
 
-Barda Search elanları Azərbaycan və rus dillərində tapır. Məsələn, `Барда велосипед` sorğusu ilə `Bərdədə velosiped` elanını tapmaq olar. İstifadəçinin yazdığı mətn dəyişmir. Axtarış cihazda və ya öz verilənlər bazanızda işləyir. Yeni sözləri `src/terms.js` faylına əlavə edin və `npm test` ilə yoxlayın.
+Barda Search elanları Azərbaycan və rus dillərində tapır. Məsələn, `Барда велосипед` sorğusu ilə `Bərdədə velosiped` elanını tapmaq olar. İstifadəçinin yazdığı mətn dəyişmir. Axtarış cihazda və ya öz verilənlər bazanızda işləyir. “ремонт телефонов” sorğusu “Telefon təmiri” elanını tapır. Sınaq nümunələrini yoxlamaq üçün `npm run evaluate` əmrini icra edin. Yeni sözləri `src/terms.js` faylına əlavə edin və `npm test` ilə yoxlayın.
 
 ## По-русски
 
-Библиотека ищет объявления по русским и азербайджанским словам, исправляет часть опечаток и учитывает разные написания городов. Для запроса `квартира Гянджа` подойдёт объявление `Gəncə, mənzil`. Словарь можно дополнить для своей предметной области. Содержимое каталога остаётся у вас.
+Библиотека ищет объявления по русским и азербайджанским словам, исправляет часть опечаток и учитывает разные написания городов. Для запроса `квартира Гянджа` подойдёт объявление `Gəncə, mənzil`. По запросу «ремонт телефонов» найдётся «Telefon təmiri». Команда `npm run evaluate` показывает, какие объявления найдены и какие пропущены. Словарь можно дополнить для своей предметной области. Содержимое каталога остаётся у вас.
 
 ## Contributing
 
